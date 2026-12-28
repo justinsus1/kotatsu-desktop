@@ -55,7 +55,9 @@ else
   fi
 fi
 GRAAL="${GRAALVM_HOME:-$TOOLS/graalvm}"
-if [[ ! -x "$GRAAL/bin/native-image" ]]; then
+NATIVE_IMAGE="$GRAAL/bin/native-image"
+[[ $WIN == 1 ]] && NATIVE_IMAGE+=".cmd"
+if [[ ! -f "$NATIVE_IMAGE" ]]; then
   echo "==> downloading GraalVM"
   # Read the whole response first: piping curl into `head` makes curl fail with
   # "failure writing output" once head exits, which kills the script under pipefail
@@ -84,7 +86,7 @@ echo "==> bridge (jar)"
 (cd "$ROOT/bridge" && ./gradlew -q fatJar)
 echo "==> bridge (native-image)"
 mkdir -p "$ROOT/bridge/build/native"
-(cd "$ROOT/bridge/build/native" && "$GRAAL/bin/native-image" -jar ../libs/kotatsu-bridge-all.jar \
+(cd "$ROOT/bridge/build/native" && "$NATIVE_IMAGE" -jar ../libs/kotatsu-bridge-all.jar \
   -o kotatsu-bridge --no-fallback $MARCH --enable-url-protocols=http,https \
   -Djava.awt.headless=true -J-Xmx6g >/dev/null)
 echo "==> app"
