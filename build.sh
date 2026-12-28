@@ -5,6 +5,8 @@
 #   ./build.sh --portable   build for any x86-64 CPU (what releases use)
 #   ./build.sh --package    also write dist/kotatsu-desktop-linux-x86_64.tar.gz
 #   ./build.sh --no-install don't install into ~/.local
+# Windows (Git Bash, with JAVA17_HOME, GRAALVM_HOME and Visual Studio C++ tools):
+#   ./build.sh --portable --package   writes dist/kotatsu-desktop-windows-x86_64.zip
 #
 # Don't want to build? Use a prebuilt release instead:
 #   curl -fsSL https://raw.githubusercontent.com/justinsus1/kotatsu-desktop/main/install.sh | bash
@@ -22,6 +24,15 @@ for a in "$@"; do
     *) echo "unknown option $a" >&2; exit 2 ;;
   esac
 done
+
+WIN=0
+if [[ ${OS:-} == Windows_NT ]]; then
+  WIN=1 INSTALL=0
+  if [[ -z "${JAVA17_HOME:-}" || -z "${GRAALVM_HOME:-}" ]]; then
+    echo "On Windows set JAVA17_HOME and GRAALVM_HOME first (or grab the prebuilt zip from Releases)." >&2
+    exit 1
+  fi
+fi
 
 # Sources library (git submodule)
 if [[ ! -f "$ROOT/parsers/build.gradle.kts" ]]; then
@@ -78,6 +89,20 @@ mkdir -p "$ROOT/bridge/build/native"
   -Djava.awt.headless=true -J-Xmx6g >/dev/null)
 echo "==> app"
 (cd "$ROOT/app" && cargo build --release -q)
+
+if [[ $WIN == 1 ]]; then
+  if [[ $PACKAGE == 1 ]]; then
+    echo "==> package"
+    STAGE="$ROOT/dist/kotatsu-desktop"
+    rm -rf "$STAGE" && mkdir -p "$STAGE"
+    # Flat folder: the app looks for kotatsu-bridge.exe next to itself
+    cp "$ROOT/app/target/release/kotatsu-desktop.exe" "$ROOT/bridge/build/native/kotatsu-bridge.exe" "$ROOT/LICENSE" "$ROOT/README.md" "$STAGE/"
+    cp "$ROOT"/bridge/build/native/*.dll "$STAGE/" 2>/dev/null || true
+    (cd "$ROOT/dist" && rm -f kotatsu-desktop-windows-x86_64.zip && powershell -NoProfile -Command "Compress-Archive -Path kotatsu-desktop -DestinationPath kotatsu-desktop-windows-x86_64.zip")
+    echo "Package: $ROOT/dist/kotatsu-desktop-windows-x86_64.zip"
+  fi
+  exit 0
+fi
 
 # Same layout as ~/.local: bin/, lib/kotatsu-desktop/, share/applications/
 stage() {

@@ -61,10 +61,11 @@ fn find_helper() -> Option<(PathBuf, Vec<String>)> {
         });
     }
     let exe_dir = std::env::current_exe().ok()?.parent()?.to_path_buf();
+    let name = format!("kotatsu-bridge{}", std::env::consts::EXE_SUFFIX);
     for cand in [
-        exe_dir.join("kotatsu-bridge"),
-        exe_dir.join("../lib/kotatsu-desktop/kotatsu-bridge"),
-        exe_dir.join("../../../bridge/build/native/kotatsu-bridge"),
+        exe_dir.join(&name),
+        exe_dir.join("../lib/kotatsu-desktop").join(&name),
+        exe_dir.join("../../../bridge/build/native").join(&name),
     ] {
         if cand.is_file() {
             return Some((cand, vec![]));
@@ -93,12 +94,15 @@ impl Bridge {
             return bridge;
         };
         args.push(data_dir.to_string_lossy().into());
-        let spawned = Command::new(&prog)
-            .args(&args)
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::inherit())
-            .spawn();
+        let mut cmd = Command::new(&prog);
+        cmd.args(&args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
+        #[cfg(windows)]
+        {
+            // CREATE_NO_WINDOW: the helper is a console exe; don't flash a terminal
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000);
+        }
+        let spawned = cmd.spawn();
         let mut child = match spawned {
             Ok(c) => c,
             Err(e) => {

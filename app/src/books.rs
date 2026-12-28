@@ -20,17 +20,30 @@ use std::sync::Arc;
 
 /// Extra font families for book text. Called once at startup.
 pub fn add_fonts(fonts: &mut egui::FontDefinitions) {
-    let dir = "/usr/share/fonts/noto";
-    let sets = [
-        ("serif", "NotoSerif-Regular.ttf"),
-        ("serif-b", "NotoSerif-Bold.ttf"),
-        ("serif-i", "NotoSerif-Italic.ttf"),
-        ("serif-bi", "NotoSerif-BoldItalic.ttf"),
-        ("sans", "NotoSans-Regular.ttf"),
-        ("sans-b", "NotoSans-Bold.ttf"),
-        ("sans-i", "NotoSans-Italic.ttf"),
-        ("sans-bi", "NotoSans-BoldItalic.ttf"),
-    ];
+    // Windows ships no Noto; Georgia/Segoe UI are always there
+    let (dir, sets) = if cfg!(windows) {
+        ("C:\\Windows\\Fonts", [
+            ("serif", "georgia.ttf"),
+            ("serif-b", "georgiab.ttf"),
+            ("serif-i", "georgiai.ttf"),
+            ("serif-bi", "georgiaz.ttf"),
+            ("sans", "segoeui.ttf"),
+            ("sans-b", "segoeuib.ttf"),
+            ("sans-i", "segoeuii.ttf"),
+            ("sans-bi", "segoeuiz.ttf"),
+        ])
+    } else {
+        ("/usr/share/fonts/noto", [
+            ("serif", "NotoSerif-Regular.ttf"),
+            ("serif-b", "NotoSerif-Bold.ttf"),
+            ("serif-i", "NotoSerif-Italic.ttf"),
+            ("serif-bi", "NotoSerif-BoldItalic.ttf"),
+            ("sans", "NotoSans-Regular.ttf"),
+            ("sans-b", "NotoSans-Bold.ttf"),
+            ("sans-i", "NotoSans-Italic.ttf"),
+            ("sans-bi", "NotoSans-BoldItalic.ttf"),
+        ])
+    };
     // Book fonts fall back to whatever the UI uses (CJK etc.)
     let fallback: Vec<String> = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     for (name, file) in sets {

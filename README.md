@@ -38,6 +38,10 @@ This downloads the latest release into `~/.local` (it takes seconds). Run it aga
 `... | bash -s -- --uninstall`. You can also grab `kotatsu-desktop-linux-x86_64.tar.gz` from the
 [Releases](https://github.com/justinsus1/kotatsu-desktop/releases) page yourself.
 
+Windows x86_64: download `kotatsu-desktop-windows-x86_64.zip` from
+[Releases](https://github.com/justinsus1/kotatsu-desktop/releases), unzip anywhere and run `kotatsu-desktop.exe`
+(keep `kotatsu-bridge.exe` and the `.dll` files next to it).
+
 ## Build from source
 
 Requirements: Rust (stable), `git`, `curl`. JDK 17 and GraalVM are downloaded

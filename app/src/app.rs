@@ -266,6 +266,9 @@ fn setup_style(ctx: &egui::Context) {
         ("cjk", "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
         ("cjk", "/usr/share/fonts/adobe-source-han-sans/SourceHanSans.ttc"),
         ("cjk", "/usr/share/fonts/wenquanyi/wqy-zenhei/wqy-zenhei.ttc"),
+        ("cjk", "C:\\Windows\\Fonts\\YuGothM.ttc"),
+        ("cjk", "C:\\Windows\\Fonts\\msyh.ttc"),
+        ("cjk", "C:\\Windows\\Fonts\\malgun.ttf"),
     ] {
         if let Ok(data) = std::fs::read(path) {
             fonts.font_data.insert(name.into(), Arc::new(egui::FontData::from_owned(data)));

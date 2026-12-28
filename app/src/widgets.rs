@@ -183,7 +183,8 @@ pub fn time_ago(ts: i64) -> String {
 }
 
 pub fn open_url(url: &str) {
-    let _ = std::process::Command::new("xdg-open").arg(url).spawn();
+    let opener = if cfg!(windows) { "explorer" } else { "xdg-open" };
+    let _ = std::process::Command::new(opener).arg(url).spawn();
 }
 
 pub fn error_box(ui: &mut Ui, msg: &str) -> bool {
