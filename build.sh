@@ -100,7 +100,7 @@ if [[ $WIN == 1 ]]; then
     # Flat folder: the app looks for kotatsu-bridge.exe next to itself
     cp "$ROOT/app/target/release/kotatsu-desktop.exe" "$ROOT/bridge/build/native/kotatsu-bridge.exe" "$ROOT/LICENSE" "$ROOT/README.md" "$STAGE/"
     cp "$ROOT"/bridge/build/native/*.dll "$STAGE/" 2>/dev/null || true
-    (cd "$ROOT/dist" && rm -f kotatsu-desktop-windows-x86_64.zip && powershell -NoProfile -Command "Compress-Archive -Path kotatsu-desktop -DestinationPath kotatsu-desktop-windows-x86_64.zip")
+    (cd "$ROOT/dist" && rm -f kotatsu-desktop-windows-x86_64.zip && 7z a -tzip -bso0 kotatsu-desktop-windows-x86_64.zip kotatsu-desktop)
     echo "Package: $ROOT/dist/kotatsu-desktop-windows-x86_64.zip"
   fi
   exit 0

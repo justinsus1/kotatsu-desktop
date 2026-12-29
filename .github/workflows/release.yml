@@ -80,6 +80,12 @@ jobs:
         # Git Bash's coreutils `link` shadows MSVC's link.exe and breaks cargo
         run: rm -f /usr/bin/link && ./build.sh --portable --package --no-install
 
+      - name: Smoke test (helper answers and lists sources)
+        run: |
+          out=$(printf '%s\n' '{"id":1,"m":"ping","p":{}}' '{"id":2,"m":"sources","p":{}}' | timeout 60 dist/kotatsu-desktop/kotatsu-bridge.exe "$RUNNER_TEMP/kd" | head -2)
+          echo "${out:0:300}"
+          grep -q '"pong"' <<<"$out" && grep -q '"id":2' <<<"$out"
+
       - uses: actions/upload-artifact@v4
         with:
           name: kotatsu-desktop-windows-x86_64
