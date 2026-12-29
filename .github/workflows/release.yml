@@ -77,7 +77,8 @@ jobs:
       - name: Build
         env:
           JAVA17_HOME: ${{ steps.jdk17.outputs.path }}
-        run: ./build.sh --portable --package --no-install
+        # Git Bash's coreutils `link` shadows MSVC's link.exe and breaks cargo
+        run: rm -f /usr/bin/link && ./build.sh --portable --package --no-install
 
       - uses: actions/upload-artifact@v4
         with:
